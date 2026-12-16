@@ -27,26 +27,58 @@ export function ConfirmModal({
   const descriptionId = useId();
   const dialogRef = useRef<HTMLDivElement | null>(null);
   const cancelButtonRef = useRef<HTMLButtonElement | null>(null);
+  const confirmButtonRef = useRef<HTMLButtonElement | null>(null);
   const previousActiveElementRef = useRef<HTMLElement | null>(null);
+  const onCancelRef = useRef(onCancel);
+
+  onCancelRef.current = onCancel;
 
   useEffect(() => {
-    if (!isOpen) {
-      if (previousActiveElementRef.current?.isConnected) {
-        previousActiveElementRef.current.focus();
-      }
-      previousActiveElementRef.current = null;
-      return;
-    }
+    if (!isOpen) return;
 
-    previousActiveElementRef.current =
-      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    if (!previousActiveElementRef.current) {
+      previousActiveElementRef.current =
+        document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    }
 
     cancelButtonRef.current?.focus();
 
     const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Tab') {
+        const first = cancelButtonRef.current;
+        const last = confirmButtonRef.current;
+        if (!first || !last) return;
+
+        if (!dialogRef.current?.contains(document.activeElement)) {
+          event.preventDefault();
+          (event.shiftKey ? last : first).focus();
+        } else if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      if (previousActiveElementRef.current?.isConnected) {
+        previousActiveElementRef.current.focus();
+      }
+      previousActiveElementRef.current = null;
+    };
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.preventDefault();
-        onCancel();
+        onCancelRef.current();
       }
     };
 
@@ -54,7 +86,7 @@ export function ConfirmModal({
     return () => {
       document.removeEventListener('keydown', handleKeyDown);
     };
-  }, [isOpen, onCancel]);
+  }, [isOpen]);
 
   if (!isOpen) {
     return null;
@@ -94,6 +126,7 @@ export function ConfirmModal({
             {cancelLabel}
           </button>
           <button
+            ref={confirmButtonRef}
             type="button"
             onClick={onConfirm}
             className={`safai-modal__btn safai-modal__btn--confirm safai-modal__btn--${variant}`}
