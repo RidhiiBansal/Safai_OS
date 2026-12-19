@@ -618,7 +618,7 @@ code,
   border-color: var(--accent-emerald);
 }
 
-.safai-modal__btn--confirm--danger {
+.safai-modal__btn--danger {
   background: var(--tone-danger);
   color: #240707;
   border-color: var(--tone-danger);

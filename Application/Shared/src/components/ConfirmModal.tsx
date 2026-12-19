@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useId, useRef } from 'react';
+import React, { useEffect, useId, useRef } from 'react';
 
 export type ConfirmModalVariant = 'default' | 'danger';
 
